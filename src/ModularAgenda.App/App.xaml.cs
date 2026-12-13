@@ -58,7 +58,7 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
+        await DatabaseInitializer.InitializeAsync(ServiceProvider.GetRequiredService<AppDbContext>());
 
         var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
         mainWindow.Show();
