@@ -1,0 +1,30 @@
+name: CI
+
+# Her Pull Request'te ve main'e merge sonrasında derleme ve testler çalışır.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    # WPF projesi sadece Windows'ta derlenir.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore ModularAgenda.sln
+
+      - name: Build
+        run: dotnet build ModularAgenda.sln --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test ModularAgenda.sln --no-build --configuration Release

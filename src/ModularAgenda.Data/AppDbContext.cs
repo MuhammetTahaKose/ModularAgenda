@@ -36,6 +36,15 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Habit>().HasQueryFilter(e => !e.IsDeleted);
         // OneTimeReminder ve DailyReminder aynı tabloda (TPH); EF Core filtreyi sadece kök tipe kabul eder.
         modelBuilder.Entity<Reminder>().HasQueryFilter(e => !e.IsDeleted);
+
+        // Repository'lerin tarih aralığı ve bağlı kayıt sorguları için index'ler
+        modelBuilder.Entity<Note>().HasIndex(e => e.Date);
+        modelBuilder.Entity<Note>().HasIndex(e => e.TargetId);
+        modelBuilder.Entity<TodoItem>().HasIndex(e => e.DueDate);
+        modelBuilder.Entity<CalendarEvent>().HasIndex(e => e.StartDate);
+        modelBuilder.Entity<Reminder>().HasIndex(e => e.TargetId);
+
+        modelBuilder.ApplyAgendaItemConventions();
     }
 }
 
