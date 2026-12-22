@@ -10,10 +10,11 @@ public class EfNoteRepository : EfRepository<Note>, INoteRepository
     {
     }
 
-    // TODO: Note'a TargetId eklenince doldurulacak
-    public Task<IReadOnlyList<Note>> GetByTargetAsync(Guid targetId)
+    public async Task<IReadOnlyList<Note>> GetByTargetAsync(Guid targetId)
     {
-        return Task.FromResult<IReadOnlyList<Note>>(Array.Empty<Note>());
+        return await _context.Notes
+            .Where(n => n.TargetId == targetId)
+            .ToListAsync();
     }
 
     public async Task<IReadOnlyList<Note>> GetByDateRangeAsync(DateOnly start, DateOnly end)

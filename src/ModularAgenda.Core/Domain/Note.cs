@@ -7,13 +7,22 @@ public class Note : AgendaItem, ICalendarItem
 {
     private const int SummaryMaxLength = 30;
 
-    public DateOnly Date { get; private set; }
+    public DateOnly? Date { get; private set; }
+    public Guid? TargetId { get; private set; }
     public string Text { get; private set; }
 
     public Note(DateOnly date, string text)
     {
         EnsureNotEmpty(text);
         Date = date;
+        Text = text;
+    }
+
+    public Note(INoteable target, string text)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        EnsureNotEmpty(text);
+        TargetId = target.Id;
         Text = text;
     }
 
