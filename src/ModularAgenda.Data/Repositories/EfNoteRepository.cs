@@ -10,7 +10,6 @@ public class EfNoteRepository : EfRepository<Note>, INoteRepository
     {
     }
 
-    // TODO: Note'a TargetId eklenince doldurulacak
     public async Task<IReadOnlyList<Note>> GetByTargetAsync(Guid targetId)
     {
         return await _context.Notes

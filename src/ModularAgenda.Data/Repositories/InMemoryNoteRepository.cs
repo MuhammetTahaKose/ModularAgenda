@@ -38,8 +38,10 @@ public class InMemoryNoteRepository : INoteRepository
 
     public Task<IReadOnlyList<Note>> GetByTargetAsync(Guid targetId)
     {
-        // Şimdilik boş liste döndürebilir (istenildiği gibi)
-        var list = new List<Note>().AsReadOnly();
+        var list = _notes
+            .Where(n => !n.IsDeleted && n.TargetId == targetId)
+            .ToList()
+            .AsReadOnly();
         return Task.FromResult<IReadOnlyList<Note>>(list);
     }
 
