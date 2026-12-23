@@ -41,11 +41,13 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Note>().HasIndex(e => e.Date);
         modelBuilder.Entity<Note>().HasIndex(e => e.TargetId);
         modelBuilder.Entity<TodoItem>().HasIndex(e => e.DueDate);
-        modelBuilder.Entity<CalendarEvent>().HasIndex(e => e.StartDate);
+        modelBuilder.Entity<CalendarEvent>().HasIndex(e => e.Date);
         modelBuilder.Entity<Reminder>().HasIndex(e => e.TargetId);
         modelBuilder.Entity<Habit>()
             .PrimitiveCollection(h => h.CompletedDays)
             .HasField("_completedDays");
+
+        modelBuilder.Entity<CalendarEvent>().Property(e => e.Category).HasMaxLength(30);
 
         // Alt görevler göreve aittir (composition): ayrı SubTasks tablosunda durur, görev
         // tablodan silinirse onlar da silinir (cascade). Tablonun anahtarı SubTask.Id değil,
