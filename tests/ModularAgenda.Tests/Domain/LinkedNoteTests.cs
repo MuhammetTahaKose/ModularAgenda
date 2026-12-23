@@ -8,7 +8,7 @@ public class LinkedNoteTests
     [Fact]
     public void Constructor_WithTarget_IsLinkedAndHasNoCalendarDate()
     {
-        var todo = new TodoItem { Title = "Rapor yaz" };
+        var todo = new TodoItem("Rapor yaz");
 
         var note = new Note(todo, "Kısa not");
 

@@ -21,7 +21,7 @@ public class TodoServiceTests
     public async Task AddAsync_ThenGetByIdAsync_ReturnsSameTodo()
     {
         // Arrange
-        var todo = new TestTodo("Rapor yaz");
+        var todo = new TodoItem("Rapor yaz");
 
         // Act
         await _service.AddAsync(todo);
@@ -34,7 +34,7 @@ public class TodoServiceTests
     public async Task DeleteAsync_MarksDeleted_SavesIt_AndHidesTheTodo()
     {
         // Arrange
-        var todo = new TestTodo("Silinecek");
+        var todo = new TodoItem("Silinecek");
         await _service.AddAsync(todo);
 
         // Act
@@ -51,8 +51,8 @@ public class TodoServiceTests
     public async Task DeleteAsync_AlsoDeletesLinkedNotesAndReminders()
     {
         // Arrange
-        var todo = new TestTodo("Ara rapor");
-        var otherTodo = new TestTodo("Başka görev");
+        var todo = new TodoItem("Ara rapor");
+        var otherTodo = new TodoItem("Başka görev");
         await _service.AddAsync(todo);
         await _service.AddAsync(otherTodo);
         var linkedNote = new Note(new DateOnly(2026, 11, 27), "Kaynakları ekle");
@@ -77,9 +77,9 @@ public class TodoServiceTests
     public async Task GetTodosAsync_FiltersFirst_ThenSorts()
     {
         // Arrange
-        await _service.AddAsync(new TestTodo("Rapor yaz"));
-        await _service.AddAsync(new TestTodo("[x] Bitti"));
-        await _service.AddAsync(new TestTodo("Ders çalış"));
+        await _service.AddAsync(new TodoItem("Rapor yaz"));
+        await _service.AddAsync(new TodoItem("[x] Bitti"));
+        await _service.AddAsync(new TodoItem("Ders çalış"));
 
         // Act
         IReadOnlyList<TodoItem> result =

@@ -44,7 +44,7 @@ public class ReminderServiceTests
     public async Task CheckDueRemindersAsync_FutureReminder_IsNotShown()
     {
         // Arrange
-        var todo = new TestTodo("Rapor yaz");
+        var todo = new TodoItem("Rapor yaz");
         await _todos.AddAsync(todo);
         await _reminders.AddAsync(TestReminder.Once(todo, "13:00", Start.AddHours(1)));
 
@@ -60,7 +60,7 @@ public class ReminderServiceTests
     public async Task CheckDueRemindersAsync_OneTimeReminder_IsShownOnlyOnce()
     {
         // Arrange
-        var todo = new TestTodo("Rapor yaz");
+        var todo = new TodoItem("Rapor yaz");
         await _todos.AddAsync(todo);
         await _reminders.AddAsync(TestReminder.Once(todo, "12:01", Start.AddMinutes(1)));
 
@@ -111,7 +111,7 @@ public class ReminderServiceTests
     public async Task CheckDueRemindersAsync_ReminderFromBeforeStart_IsNotShown()
     {
         // Arrange: uygulama kapalıyken zamanı geçmiş hatırlatıcı
-        var todo = new TestTodo("Dünkü görev");
+        var todo = new TodoItem("Dünkü görev");
         await _todos.AddAsync(todo);
         await _reminders.AddAsync(TestReminder.Once(todo, "Dün 09:00", Start.AddDays(-1)));
 
@@ -126,7 +126,7 @@ public class ReminderServiceTests
     public async Task CheckDueRemindersAsync_TargetDeleted_ReminderStaysSilent()
     {
         // Arrange
-        var todo = new TestTodo("İptal edilen görev");
+        var todo = new TodoItem("İptal edilen görev");
         await _todos.AddAsync(todo);
         await _reminders.AddAsync(TestReminder.Once(todo, "12:05", Start.AddMinutes(5)));
         todo.Delete();
@@ -142,7 +142,7 @@ public class ReminderServiceTests
     public async Task CheckDueRemindersAsync_FindsTargetsOfEveryType()
     {
         // Arrange: hatırlatıcı göreve, etkinliğe ya da alışkanlığa bağlı olabilir
-        var todo = new TestTodo("Rapor yaz");
+        var todo = new TodoItem("Rapor yaz");
         var meeting = new TestEvent("14:00 Toplantı", new DateOnly(2026, 11, 24));
         var habit = new TestHabit("Kitap oku");
         await _todos.AddAsync(todo);

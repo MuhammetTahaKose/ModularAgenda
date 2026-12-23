@@ -186,10 +186,10 @@ public class NoteServiceTests
     public async Task GetForTargetAsync_ReturnsOnlyThatTargetsNotes()
     {
         // Arrange
-        var todo = new TestTodo("Ara rapor");
+        var todo = new TodoItem("Ara rapor");
         var note = new Note(Nov(27), "Kaynakları ekle");
         await _notes.AddLinkedAsync(note, todo);
-        await _notes.AddLinkedAsync(new Note(Nov(27), "Başka not"), new TestTodo("Başka görev"));
+        await _notes.AddLinkedAsync(new Note(Nov(27), "Başka not"), new TodoItem("Başka görev"));
 
         // Act
         var result = await _service.GetForTargetAsync(todo);

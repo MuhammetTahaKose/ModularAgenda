@@ -71,12 +71,12 @@ public class CalendarServiceTests
     {
         // Arrange: aynı güne üç farklı tür
         var meeting = new TestEvent("14:00 Toplantı", Nov(24));
-        var todo = new TestTodo("Ara rapor", dueDate: Nov(24));
+        var todo = new TodoItem("Ara rapor", dueDate: Nov(24));
         var note = new Note(Nov(24), "Annemi ara");
         await _events.AddAsync(meeting);
         await _todos.AddAsync(todo);
         await _notes.AddAsync(note);
-        await _todos.AddAsync(new TestTodo("Başka gün", dueDate: Nov(27)));
+        await _todos.AddAsync(new TodoItem("Başka gün", dueDate: Nov(27)));
 
         // Act
         var grid = await _calendar.GetMonthGridAsync(2026, 11, Today);
@@ -98,7 +98,7 @@ public class CalendarServiceTests
         var notes = new FakeNoteRepository { ExcludesRangeEnds = excludesEnds };
         var calendar = new CalendarService(events, todos, notes);
         var firstCellEvent = new TestEvent("Ekim sonu", new DateOnly(2026, 10, 26));
-        var lastCellTodo = new TestTodo("Aralık başı", dueDate: new DateOnly(2026, 12, 6));
+        var lastCellTodo = new TodoItem("Aralık başı", dueDate: new DateOnly(2026, 12, 6));
         var lastCellNote = new Note(new DateOnly(2026, 12, 6), "Aralık notu");
         await events.AddAsync(firstCellEvent);
         await todos.AddAsync(lastCellTodo);
@@ -115,7 +115,7 @@ public class CalendarServiceTests
     [Fact]
     public async Task GetMonthGridAsync_TodoWithoutDueDate_IsNotOnTheCalendar()
     {
-        await _todos.AddAsync(new TestTodo("Tarihsiz görev"));
+        await _todos.AddAsync(new TodoItem("Tarihsiz görev"));
 
         var grid = await _calendar.GetMonthGridAsync(2026, 11, Today);
 
