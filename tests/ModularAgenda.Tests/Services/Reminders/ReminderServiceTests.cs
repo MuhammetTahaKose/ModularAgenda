@@ -143,7 +143,7 @@ public class ReminderServiceTests
     {
         // Arrange: hatırlatıcı göreve, etkinliğe ya da alışkanlığa bağlı olabilir
         var todo = new TodoItem("Rapor yaz");
-        var meeting = new TestEvent("14:00 Toplantı", new DateOnly(2026, 11, 24));
+        var meeting = new CalendarEvent("14:00 Toplantı", new DateOnly(2026, 11, 24), new TimeOnly(14, 0), new TimeOnly(15, 0));
         var habit = new TestHabit("Kitap oku");
         await _todos.AddAsync(todo);
         await _events.AddAsync(meeting);
