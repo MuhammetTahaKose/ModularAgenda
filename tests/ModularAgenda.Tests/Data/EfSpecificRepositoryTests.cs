@@ -26,15 +26,15 @@ public class EfSpecificRepositoryTests : IDisposable
     {
         // Arrange: aralık 10–20 Aralık
         var repository = new EfTodoRepository(_context);
-        var deleted = new TodoItem { Title = "Silinmiş", DueDate = Dec(15) };
+        var deleted = new TodoItem("Silinmiş", dueDate: Dec(15));
         deleted.Delete();
         foreach (TodoItem todo in new[]
                  {
-                     new TodoItem { Title = "Önce", DueDate = Dec(9) },
-                     new TodoItem { Title = "İlk gün", DueDate = Dec(10) },
-                     new TodoItem { Title = "Son gün", DueDate = Dec(20) },
-                     new TodoItem { Title = "Sonra", DueDate = Dec(21) },
-                     new TodoItem { Title = "Tarihsiz" },
+                     new TodoItem("Önce", dueDate: Dec(9)),
+                     new TodoItem("İlk gün", dueDate: Dec(10)),
+                     new TodoItem("Son gün", dueDate: Dec(20)),
+                     new TodoItem("Sonra", dueDate: Dec(21)),
+                     new TodoItem("Tarihsiz"),
                      deleted
                  })
             await repository.AddAsync(todo);
@@ -50,7 +50,7 @@ public class EfSpecificRepositoryTests : IDisposable
     public async Task Todo_WithoutDueDate_IsListedAndStaysWithoutDueDate()
     {
         // Arrange
-        await new EfTodoRepository(_context).AddAsync(new TodoItem { Title = "Rapor yaz" });
+        await new EfTodoRepository(_context).AddAsync(new TodoItem("Rapor yaz"));
 
         // Act
         using AppDbContext readContext = _database.CreateContext();
@@ -60,6 +60,53 @@ public class EfSpecificRepositoryTests : IDisposable
         TodoItem saved = Assert.Single(all);
         Assert.Equal("Rapor yaz", saved.Title);
         Assert.Null(saved.DueDate);
+    }
+
+    [Fact]
+    public async Task Todo_WithSubTasks_ChangesAreKeptAfterReading()
+    {
+        // Arrange: iki alt görevli görev kaydedilir
+        var todo = new TodoItem("Rapor yaz", Priority.High, Dec(20));
+        SubTask sources = todo.AddSubTask("Kaynakları topla");
+        todo.AddSubTask("Taslağı yaz");
+        await new EfTodoRepository(_context).AddAsync(todo);
+
+        // Act: başka bir context'te okunur, biri tamamlanır ve kaydedilir
+        using (AppDbContext editContext = _database.CreateContext())
+        {
+            var editRepository = new EfTodoRepository(editContext);
+            TodoItem loaded = (await editRepository.GetByIdAsync(todo.Id))!;
+            loaded.CompleteSubTask(sources.Id);
+            await editRepository.UpdateAsync(loaded);
+        }
+
+        // Assert: üçüncü bir context'te değişiklik veritabanından okunur
+        using AppDbContext readContext = _database.CreateContext();
+        TodoItem saved = (await new EfTodoRepository(readContext).GetByIdAsync(todo.Id))!;
+        Assert.Equal(Priority.High, saved.Priority);
+        Assert.Equal(2, saved.SubTasks.Count);
+        Assert.True(saved.SubTasks.Single(s => s.Id == sources.Id).IsCompleted);
+        Assert.False(saved.SubTasks.Single(s => s.Id != sources.Id).IsCompleted);
+    }
+
+    [Fact]
+    public async Task Todo_AddingAndRemovingSubTasksOfSavedTodo_IsKeptAfterReading()
+    {
+        // Arrange
+        var repository = new EfTodoRepository(_context);
+        var todo = new TodoItem("Rapor yaz");
+        SubTask draft = todo.AddSubTask("Taslağı yaz");
+        await repository.AddAsync(todo);
+
+        // Act: kayıtlı göreve yeni alt görev eklenir, eskisi silinir
+        todo.AddSubTask("Kaynakları topla");
+        todo.RemoveSubTask(draft.Id);
+        await repository.UpdateAsync(todo);
+
+        // Assert
+        using AppDbContext readContext = _database.CreateContext();
+        TodoItem saved = (await new EfTodoRepository(readContext).GetByIdAsync(todo.Id))!;
+        Assert.Equal("Kaynakları topla", Assert.Single(saved.SubTasks).Title);
     }
 
     [Fact]
@@ -90,7 +137,7 @@ public class EfSpecificRepositoryTests : IDisposable
     public async Task Reminder_GetByTargetAsync_ReturnsOnlyThatTargetWithItsOwnType()
     {
         // Arrange
-        var todo = new TodoItem { Title = "Rapor yaz" };
+        var todo = new TodoItem("Rapor yaz");
         var habit = new Habit("Kitap oku");
         var timeUtc = new DateTime(2026, 12, 3, 11, 0, 0, DateTimeKind.Utc);
         var oneTime = new OneTimeReminder(todo, timeUtc);
@@ -118,7 +165,7 @@ public class EfSpecificRepositoryTests : IDisposable
     public async Task Note_GetByTargetAsync_ReturnsOnlyNotesOfThatTarget()
     {
         // Arrange
-        var todo = new TodoItem { Title = "Rapor yaz" };
+        var todo = new TodoItem("Rapor yaz");
         var linked = new Note(todo, "Kaynakları ekle");
         var repository = new EfNoteRepository(_context);
         await repository.AddAsync(linked);
@@ -144,7 +191,7 @@ public class EfSpecificRepositoryTests : IDisposable
         var notes = new EfNoteRepository(_context);
         var reminders = new EfReminderRepository(_context);
         var service = new TodoService(todos, new LinkedItemsCleaner(notes, reminders));
-        var todo = new TodoItem { Title = "Rapor yaz" };
+        var todo = new TodoItem("Rapor yaz");
         await service.AddAsync(todo);
         await notes.AddAsync(new Note(todo, "Kaynakları ekle"));
         await reminders.AddAsync(new OneTimeReminder(todo, DateTime.UtcNow.AddDays(1)));
