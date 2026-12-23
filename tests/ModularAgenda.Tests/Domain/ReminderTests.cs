@@ -25,7 +25,7 @@ public class ReminderTests
     public void OneTime_ForHabit_ThrowsHabitReminderMustBeDailyException()
     {
         Assert.Throws<HabitReminderMustBeDailyException>(
-            () => new OneTimeReminder(new Habit { Name = "Kitap oku" }, LocalToUtc(3, 14)));
+            () => new OneTimeReminder(new Habit("Kitap oku"), LocalToUtc(3, 14)));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class ReminderTests
     [Fact]
     public void Daily_Constructor_SetsTargetTimeAndSummary()
     {
-        var habit = new Habit { Name = "Kitap oku" };
+        var habit = new Habit("Kitap oku");
 
         var reminder = new DailyReminder(habit, new TimeOnly(21, 0));
 
@@ -60,7 +60,7 @@ public class ReminderTests
     [Fact]
     public void Daily_GetNextTriggerTime_ReturnsTodayThenTomorrowInLocalTime()
     {
-        var reminder = new DailyReminder(new Habit(), new TimeOnly(21, 0));
+        var reminder = new DailyReminder(new Habit("Test Alışkanlık"), new TimeOnly(21, 0));
 
         Assert.Equal(LocalToUtc(3, 21), reminder.GetNextTriggerTime(LocalToUtc(3, 20, 59)));
         Assert.Equal(LocalToUtc(4, 21), reminder.GetNextTriggerTime(LocalToUtc(3, 21)));

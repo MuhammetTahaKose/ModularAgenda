@@ -46,7 +46,7 @@ internal sealed class TestHabit : Habit
 {
     private readonly string _summary;
 
-    public TestHabit(string summary)
+    public TestHabit(string summary) : base(summary)
     {
         _summary = summary;
     }
