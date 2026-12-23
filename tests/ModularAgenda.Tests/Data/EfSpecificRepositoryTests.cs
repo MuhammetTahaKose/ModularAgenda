@@ -91,7 +91,7 @@ public class EfSpecificRepositoryTests : IDisposable
     {
         // Arrange
         var todo = new TodoItem { Title = "Rapor yaz" };
-        var habit = new Habit { Name = "Kitap oku" };
+        var habit = new Habit("Kitap oku");
         var timeUtc = new DateTime(2026, 12, 3, 11, 0, 0, DateTimeKind.Utc);
         var oneTime = new OneTimeReminder(todo, timeUtc);
         var deleted = new OneTimeReminder(todo, timeUtc);

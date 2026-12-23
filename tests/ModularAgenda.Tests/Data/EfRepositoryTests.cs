@@ -28,7 +28,7 @@ public class EfRepositoryTests : IDisposable
     public async Task AddAsync_ThenReadFromNewContext_KeepsAllFields()
     {
         // Arrange
-        var habit = new Habit { Name = "Kitap oku" };
+        var habit = new Habit("Kitap oku");
 
         // Act
         await _repository.AddAsync(habit);
@@ -46,7 +46,7 @@ public class EfRepositoryTests : IDisposable
     public async Task GetByIdAsync_FromNewContext_ReturnsTimestampsAsUtc()
     {
         // Arrange
-        var habit = new Habit { Name = "Kitap oku" };
+        var habit = new Habit("Kitap oku");
         await _repository.AddAsync(habit);
 
         // Act
@@ -63,9 +63,9 @@ public class EfRepositoryTests : IDisposable
     public async Task UpdateAsync_WithItemFromAnotherContext_SavesChange()
     {
         // Arrange
-        var habit = new Habit { Name = "Kitap oku" };
+        var habit = new Habit("Kitap oku");
         await _repository.AddAsync(habit);
-        habit.Name = "Spor yap";
+        habit.Rename("Spor yap");
 
         // Act
         using (AppDbContext updateContext = _database.CreateContext())
@@ -81,7 +81,7 @@ public class EfRepositoryTests : IDisposable
     public async Task DeletedItem_IsHiddenButStaysInDatabase()
     {
         // Arrange
-        var habit = new Habit { Name = "Silinecek" };
+        var habit = new Habit("Silinecek");
         await _repository.AddAsync(habit);
 
         // Act

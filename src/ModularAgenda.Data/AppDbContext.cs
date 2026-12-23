@@ -43,7 +43,9 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<TodoItem>().HasIndex(e => e.DueDate);
         modelBuilder.Entity<CalendarEvent>().HasIndex(e => e.StartDate);
         modelBuilder.Entity<Reminder>().HasIndex(e => e.TargetId);
-
+        modelBuilder.Entity<Habit>()
+            .PrimitiveCollection(h => h.CompletedDays)
+            .HasField("_completedDays");
         modelBuilder.ApplyAgendaItemConventions();
     }
 }
