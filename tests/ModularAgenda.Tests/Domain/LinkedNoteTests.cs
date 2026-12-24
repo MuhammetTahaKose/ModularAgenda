@@ -25,6 +25,8 @@ public class LinkedNoteTests
     [Fact]
     public void Constructor_WithTargetAndEmptyText_ThrowsEmptyNoteTextException()
     {
-        Assert.Throws<EmptyNoteTextException>(() => new Note(new CalendarEvent(), " "));
+        var meeting = new CalendarEvent("Toplantı", new DateOnly(2026, 12, 3), new TimeOnly(9, 0), new TimeOnly(10, 0));
+
+        Assert.Throws<EmptyNoteTextException>(() => new Note(meeting, " "));
     }
 }

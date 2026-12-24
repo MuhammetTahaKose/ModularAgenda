@@ -70,7 +70,7 @@ public class CalendarServiceTests
     public async Task GetMonthGridAsync_PutsEventsTodosAndNotesTogetherOnTheirDay()
     {
         // Arrange: aynı güne üç farklı tür
-        var meeting = new TestEvent("14:00 Toplantı", Nov(24));
+        var meeting = new CalendarEvent("14:00 Toplantı", Nov(24), new TimeOnly(14, 0), new TimeOnly(15, 0));
         var todo = new TodoItem("Ara rapor", dueDate: Nov(24));
         var note = new Note(Nov(24), "Annemi ara");
         await _events.AddAsync(meeting);
@@ -97,7 +97,7 @@ public class CalendarServiceTests
         var todos = new FakeTodoRepository { ExcludesRangeEnds = excludesEnds };
         var notes = new FakeNoteRepository { ExcludesRangeEnds = excludesEnds };
         var calendar = new CalendarService(events, todos, notes);
-        var firstCellEvent = new TestEvent("Ekim sonu", new DateOnly(2026, 10, 26));
+        var firstCellEvent = new CalendarEvent("Ekim sonu", new DateOnly(2026, 10, 26), new TimeOnly(9, 0), new TimeOnly(10, 0));
         var lastCellTodo = new TodoItem("Aralık başı", dueDate: new DateOnly(2026, 12, 6));
         var lastCellNote = new Note(new DateOnly(2026, 12, 6), "Aralık notu");
         await events.AddAsync(firstCellEvent);
@@ -131,12 +131,12 @@ public class CalendarServiceTests
         var events = new FakeCalendarEventRepository { ExcludesRangeEnds = excludesEnds };
         var notes = new FakeNoteRepository { ExcludesRangeEnds = excludesEnds };
         var calendar = new CalendarService(events, new FakeTodoRepository(), notes);
-        var meeting = new TestEvent("14:00 Toplantı", Nov(24));
+        var meeting = new CalendarEvent("14:00 Toplantı", Nov(24), new TimeOnly(14, 0), new TimeOnly(15, 0));
         var note = new Note(Nov(24), "Annemi ara");
-        await events.AddAsync(new TestEvent("Önceki gün", Nov(23)));
+        await events.AddAsync(new CalendarEvent("Önceki gün", Nov(23), new TimeOnly(9, 0), new TimeOnly(10, 0)));
         await events.AddAsync(meeting);
         await notes.AddAsync(note);
-        await events.AddAsync(new TestEvent("Ertesi gün", Nov(25)));
+        await events.AddAsync(new CalendarEvent("Ertesi gün", Nov(25), new TimeOnly(9, 0), new TimeOnly(10, 0)));
 
         // Act
         var items = await calendar.GetDayAsync(Nov(24));

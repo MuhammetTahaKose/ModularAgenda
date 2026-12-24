@@ -19,6 +19,9 @@ public class EfSpecificRepositoryTests : IDisposable
         _database.Dispose();
     }
 
+    private static readonly TimeOnly Nine = new(9, 0);
+    private static readonly TimeOnly Ten = new(10, 0);
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     [Fact]
@@ -114,14 +117,14 @@ public class EfSpecificRepositoryTests : IDisposable
     {
         // Arrange: aralık 10–20 Aralık
         var repository = new EfCalendarEventRepository(_context);
-        var deleted = new CalendarEvent { Title = "Silinmiş", StartDate = Dec(15), EndDate = Dec(15) };
+        var deleted = new CalendarEvent("Silinmiş", Dec(15), Nine, Ten);
         deleted.Delete();
         foreach (CalendarEvent calendarEvent in new[]
                  {
-                     new CalendarEvent { Title = "Önce", StartDate = Dec(9), EndDate = Dec(9) },
-                     new CalendarEvent { Title = "İlk gün", StartDate = Dec(10), EndDate = Dec(10) },
-                     new CalendarEvent { Title = "Son gün", StartDate = Dec(20), EndDate = Dec(22) },
-                     new CalendarEvent { Title = "Sonra", StartDate = Dec(21), EndDate = Dec(21) },
+                     new CalendarEvent("Önce", Dec(9), Nine, Ten),
+                     new CalendarEvent("İlk gün", Dec(10), Nine, Ten),
+                     new CalendarEvent("Son gün", Dec(20), Nine, Ten),
+                     new CalendarEvent("Sonra", Dec(21), Nine, Ten),
                      deleted
                  })
             await repository.AddAsync(calendarEvent);
@@ -130,7 +133,27 @@ public class EfSpecificRepositoryTests : IDisposable
         IReadOnlyList<CalendarEvent> result = await repository.GetByDateRangeAsync(Dec(10), Dec(20));
 
         // Assert
-        Assert.Equal(new[] { "İlk gün", "Son gün" }, result.OrderBy(e => e.StartDate).Select(e => e.Title));
+        Assert.Equal(new[] { "İlk gün", "Son gün" }, result.OrderBy(e => e.Date).Select(e => e.Title));
+    }
+
+    [Fact]
+    public async Task CalendarEvent_SavedAndReadBack_KeepsTimesCategoryAndColor()
+    {
+        // Arrange
+        var meeting = new CalendarEvent("Proje toplantısı", Dec(15), new TimeOnly(14, 30), new TimeOnly(15, 45),
+                                        "Okul", EventColor.Green);
+        await new EfCalendarEventRepository(_context).AddAsync(meeting);
+
+        // Act
+        using AppDbContext readContext = _database.CreateContext();
+        CalendarEvent saved = (await new EfCalendarEventRepository(readContext).GetByIdAsync(meeting.Id))!;
+
+        // Assert
+        Assert.Equal(Dec(15), saved.Date);
+        Assert.Equal(new TimeOnly(14, 30), saved.StartTime);
+        Assert.Equal(new TimeOnly(15, 45), saved.EndTime);
+        Assert.Equal("Okul", saved.Category);
+        Assert.Equal(EventColor.Green, saved.Color);
     }
 
     [Fact]
@@ -169,7 +192,7 @@ public class EfSpecificRepositoryTests : IDisposable
         var linked = new Note(todo, "Kaynakları ekle");
         var repository = new EfNoteRepository(_context);
         await repository.AddAsync(linked);
-        await repository.AddAsync(new Note(new CalendarEvent(), "Başka kayda bağlı"));
+        await repository.AddAsync(new Note(new CalendarEvent("Toplantı", Dec(3), Nine, Ten), "Başka kayda bağlı"));
         await repository.AddAsync(new Note(Dec(15), "Güne bağlı"));
 
         // Act

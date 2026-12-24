@@ -4,27 +4,9 @@ using ModularAgenda.Core.Domain;
 namespace ModularAgenda.Tests.Fakes;
 
 // =============================================================================
-// GEÇİCİ: CalendarEvent hâlâ stub (Kadir dolduracak). Servis testleri onu
-// beklemesin diye TestEvent Summary'yi ezer ve ICalendarItem.CalendarDate'i yeniden
-// uygular. Note ve TodoItem artık gerçek sınıf; testler onları doğrudan
-// new Note(tarih, metin) ve new TodoItem(başlık) ile oluşturur. CalendarEvent de
-// dolunca TestEvent silinir.
+// Testlerin kullandığı küçük yardımcı sınıflar. Note, TodoItem ve CalendarEvent
+// artık gerçek sınıf; testler onları doğrudan constructor'larıyla oluşturur.
 // =============================================================================
-
-internal sealed class TestEvent : CalendarEvent, ICalendarItem
-{
-    private readonly string _summary;
-    private readonly DateOnly _startDate;
-
-    public TestEvent(string summary, DateOnly startDate)
-    {
-        _summary = summary;
-        _startDate = startDate;
-    }
-
-    public override string Summary => _summary;
-    DateOnly? ICalendarItem.CalendarDate => _startDate;
-}
 
 internal sealed class TestHabit : Habit
 {

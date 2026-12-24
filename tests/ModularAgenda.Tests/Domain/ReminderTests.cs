@@ -39,7 +39,8 @@ public class ReminderTests
     public void OneTime_GetNextTriggerTime_ReturnsTimeOnlyBeforeItTriggers()
     {
         DateTime time = LocalToUtc(3, 14);
-        var reminder = new OneTimeReminder(new CalendarEvent(), time);
+        var meeting = new CalendarEvent("Toplantı", new DateOnly(2026, 12, 3), new TimeOnly(9, 0), new TimeOnly(10, 0));
+        var reminder = new OneTimeReminder(meeting, time);
 
         Assert.Equal(time, reminder.GetNextTriggerTime(time.AddMinutes(-1)));
         Assert.Null(reminder.GetNextTriggerTime(time));
