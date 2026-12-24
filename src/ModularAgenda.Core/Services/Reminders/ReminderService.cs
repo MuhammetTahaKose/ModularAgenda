@@ -60,6 +60,7 @@ public class ReminderService : CrudService<Reminder>
     /// Son kontrolden bu yana çalma zamanı gelen hatırlatıcıları bulur ve gözlemcilere haber
     /// verir. Hatırlatıcının tek seferlik mi günlük mü olduğuna bakmaz; ikisinde de
     /// GetNextTriggerTime'ı çağırır ve her tür kendi yöntemiyle cevap verir (çok biçimlilik).
+    /// Arayüz bunu 30 saniyede bir DateTime.UtcNow ile çağırır.
     /// </summary>
     /// <param name="nowUtc">Şu anki zaman (UTC); testlerde sabit bir an verilebilsin diye dışarıdan alınır.</param>
     /// <returns>Gösterilen uyarı sayısı.</returns>
