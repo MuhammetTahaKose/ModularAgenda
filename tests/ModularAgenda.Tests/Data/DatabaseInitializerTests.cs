@@ -90,6 +90,29 @@ public class DatabaseInitializerTests : IDisposable
         Assert.Equal(note.Text, Assert.Single(await upgraded.Notes.ToListAsync()).Text);
     }
 
+    [Fact]
+    public async Task InitializeAsync_WithDatabaseBeforeBackendSprint_UpgradesAndKeepsNotes()
+    {
+        // Arrange: backend sprintinden önceki son sürümün veritabanı; migration geçmişi var
+        var note = new Note(new DateOnly(2026, 12, 22), "Sprintten önce kaydedilen not");
+        using (AppDbContext context = _database.CreateContext())
+        {
+            await context.GetService<IMigrator>().MigrateAsync("AddNoteTargetAndReminderTimes");
+            await InsertOldNoteAsync(context, note);
+        }
+
+        // Act
+        using AppDbContext upgraded = _database.CreateContext();
+        await DatabaseInitializer.InitializeAsync(upgraded);
+
+        // Assert
+        Assert.Empty(await upgraded.Database.GetPendingMigrationsAsync());
+        Note saved = Assert.Single(await upgraded.Notes.ToListAsync());
+        Assert.Equal(note.Id, saved.Id);
+        Assert.Equal(note.Date, saved.Date);
+        Assert.Equal(note.Text, saved.Text);
+    }
+
     // Eski tabloda yeni sütunlar olmadığı için not, o günkü sütunlarla SQL ile eklenir.
     private static Task<int> InsertOldNoteAsync(AppDbContext context, Note note) =>
         context.Database.ExecuteSqlAsync(
