@@ -144,4 +144,20 @@ public class CalendarServiceTests
         // Assert
         Assert.Equal(new ICalendarItem[] { meeting, note }, items);
     }
+
+    [Fact]
+    public async Task GetDayAsync_WhenEventsAreAddedOutOfOrder_SortsThemByStartTime()
+    {
+        // Arrange: bilerek karışık eklenir; en erken başlayan atölye en geç biter,
+        // yani sırayı bitiş saati değil başlangıç saati belirlemeli
+        await _events.AddAsync(new CalendarEvent("Toplantı", Nov(24), new TimeOnly(14, 0), new TimeOnly(15, 0)));
+        await _events.AddAsync(new CalendarEvent("Atölye", Nov(24), new TimeOnly(9, 0), new TimeOnly(17, 0)));
+        await _events.AddAsync(new CalendarEvent("Öğle arası", Nov(24), new TimeOnly(12, 0), new TimeOnly(13, 0)));
+
+        // Act
+        IReadOnlyList<ICalendarItem> items = await _calendar.GetDayAsync(Nov(24));
+
+        // Assert
+        Assert.Equal(new[] { "Atölye", "Öğle arası", "Toplantı" }, items.Select(item => item.Summary));
+    }
 }
