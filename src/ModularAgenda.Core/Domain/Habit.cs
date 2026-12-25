@@ -98,7 +98,7 @@ public class Habit : AgendaItem, IRemindable
     private static string ValidateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Alışkanlık adı boş olamaz.", nameof(name));
+            throw new EmptyTitleException();
 
         return name.Trim();
     }
