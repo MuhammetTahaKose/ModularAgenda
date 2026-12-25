@@ -8,7 +8,18 @@ public class HabitTests
     [Fact]
     public void Constructor_WhenNameIsEmpty_ThrowsException()
     {
-        Assert.Throws<ArgumentException>(() => new Habit("   "));
+        Assert.Throws<EmptyTitleException>(() => new Habit("   "));
+    }
+
+    [Fact]
+    public void Rename_WhenNameIsEmpty_ThrowsAndKeepsOldName()
+    {
+        // Arrange
+        var habit = new Habit("Kitap oku");
+
+        // Act & Assert
+        Assert.Throws<EmptyTitleException>(() => habit.Rename(" "));
+        Assert.Equal("Kitap oku", habit.Name);
     }
 
     [Fact]
