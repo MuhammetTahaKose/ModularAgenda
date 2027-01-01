@@ -72,7 +72,10 @@ public sealed class LinkedNotesViewModel : INotifyPropertyChanged
     private async Task AddNoteAsync()
     {
         if (string.IsNullOrWhiteSpace(NewNoteText))
+        {
+            ErrorMessage = "Not metni boş olamaz.";
             return;
+        }
 
         ErrorMessage = null;
         try

@@ -6,40 +6,77 @@
              xmlns:local="clr-namespace:ModularAgenda.App"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800">
-    <StackPanel Margin="8">
-        <TextBlock Text="Bağlı Notlar" FontWeight="SemiBold" Margin="0,0,0,6"/>
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-        <DockPanel Margin="0,0,0,8">
+        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Text="Bağlı Notlar" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding TargetTitle, TargetNullValue=Hedef seçilmedi}"
+                       FontSize="12"
+                       Opacity="0.7"
+                       Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,0,0,10">
             <Button Content="Ekle"
                     DockPanel.Dock="Right"
-                    Margin="6,0,0,0"
-                    Padding="12,4"
+                    Margin="8,0,0,0"
+                    Padding="14,6"
                     Command="{Binding AddNoteCommand}"/>
             <TextBox Text="{Binding NewNoteText, UpdateSourceTrigger=PropertyChanged}"
-                     VerticalContentAlignment="Center"/>
+                     VerticalContentAlignment="Center"
+                     Padding="8,4"/>
         </DockPanel>
 
-        <ListBox ItemsSource="{Binding Notes}" MaxHeight="180">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <DockPanel Margin="0,2">
-                        <Button Content="Sil"
-                                DockPanel.Dock="Right"
-                                Margin="8,0,0,0"
-                                Padding="8,2"
-                                Command="{Binding DataContext.DeleteNoteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                CommandParameter="{Binding}"/>
-                        <TextBlock Text="{Binding Text}"
-                                   TextWrapping="Wrap"
-                                   VerticalAlignment="Center"/>
-                    </DockPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <Grid Grid.Row="2">
+            <ListBox ItemsSource="{Binding Notes}"
+                     HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="4,3" LastChildFill="False">
+                            <Button Content="Sil"
+                                    DockPanel.Dock="Right"
+                                    Margin="12,0,0,0"
+                                    Padding="10,3"
+                                    Command="{Binding DataContext.DeleteNoteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"/>
+                            <TextBlock Text="{Binding Text}"
+                                       DockPanel.Dock="Left"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
 
-        <TextBlock Text="{Binding ErrorMessage}"
+            <TextBlock Text="Bu öğeye bağlı not yok."
+                       Opacity="0.6"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Notes.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+
+        <TextBlock Grid.Row="3"
+                   Text="{Binding ErrorMessage}"
                    Foreground="#E53935"
-                   Margin="0,6,0,0"
+                   Margin="0,8,0,0"
                    TextWrapping="Wrap"/>
-    </StackPanel>
+    </Grid>
 </UserControl>

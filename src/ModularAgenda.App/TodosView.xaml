@@ -15,33 +15,41 @@
                    FontWeight="SemiBold"
                    Margin="0,0,0,12"/>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-            <TextBox Width="260"
-                     Text="{Binding NewTodoTitle, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,0,8,0"/>
-            <Button Content="Ekle"
-                    Command="{Binding AddCommand}"
-                    Padding="12,4"
-                    Margin="0,0,8,0"/>
-            <Button Content="Sil"
+        <DockPanel Grid.Row="1" Margin="0,0,0,12" LastChildFill="False">
+            <ComboBox DockPanel.Dock="Right"
+                      Width="150"
+                      ItemsSource="{Binding SortOptions}"
+                      SelectedItem="{Binding SelectedSort}"
+                      DisplayMemberPath="DisplayName"/>
+            <ComboBox DockPanel.Dock="Right"
+                      Width="135"
+                      Margin="0,0,8,0"
+                      ItemsSource="{Binding FilterOptions}"
+                      SelectedItem="{Binding SelectedFilter}"
+                      DisplayMemberPath="DisplayName"/>
+            <Button DockPanel.Dock="Right"
+                    Content="Sil"
                     Command="{Binding DeleteCommand}"
                     Padding="12,4"
                     Margin="0,0,12,0"/>
-            <ComboBox Width="130"
-          ItemsSource="{Binding FilterOptions}"
-          SelectedItem="{Binding SelectedFilter}"
-          DisplayMemberPath="DisplayName"
-          Margin="0,0,8,0"/>
-            <ComboBox Width="150"
-          ItemsSource="{Binding SortOptions}"
-          SelectedItem="{Binding SelectedSort}"
-          DisplayMemberPath="DisplayName"/>
-        </StackPanel>
+            <Button DockPanel.Dock="Right"
+                    Content="Ekle"
+                    Command="{Binding AddCommand}"
+                    Padding="12,4"
+                    Margin="0,0,8,0"/>
+            <TextBox DockPanel.Dock="Left"
+                     Width="260"
+                     Padding="6,4"
+                     VerticalContentAlignment="Center"
+                     Text="{Binding NewTodoTitle, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,8,0"/>
+        </DockPanel>
 
         <ListBox Grid.Row="2"
                  ItemsSource="{Binding Todos}"
                  SelectedItem="{Binding SelectedTodo}"
-                 DisplayMemberPath="Title"/>
+                 DisplayMemberPath="Title"
+                 HorizontalContentAlignment="Stretch"/>
 
         <TextBlock Grid.Row="3"
                    Text="{Binding ErrorMessage}"

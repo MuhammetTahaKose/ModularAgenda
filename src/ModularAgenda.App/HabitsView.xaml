@@ -15,23 +15,29 @@
                    FontWeight="SemiBold"
                    Margin="0,0,0,12"/>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-            <TextBox Width="260"
-                     Text="{Binding NewHabitTitle, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,0,8,0"/>
-            <Button Content="Ekle"
+        <DockPanel Grid.Row="1" Margin="0,0,0,12" LastChildFill="False">
+            <Button DockPanel.Dock="Right"
+                    Content="Bugünü İşaretle"
+                    Command="{Binding ToggleTodayCommand}"
+                    Padding="12,4"/>
+            <Button DockPanel.Dock="Right"
+                    Content="Ekle"
                     Command="{Binding AddCommand}"
                     Padding="12,4"
                     Margin="0,0,8,0"/>
-            <Button Content="Bugünü İşaretle"
-                    Command="{Binding ToggleTodayCommand}"
-                    Padding="12,4"/>
-        </StackPanel>
+            <TextBox DockPanel.Dock="Left"
+                     Width="260"
+                     Padding="6,4"
+                     VerticalContentAlignment="Center"
+                     Text="{Binding NewHabitTitle, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,8,0"/>
+        </DockPanel>
 
         <ListBox Grid.Row="2"
                  ItemsSource="{Binding Habits}"
                  SelectedItem="{Binding SelectedHabit}"
-                 DisplayMemberPath="Name"/>
+                 DisplayMemberPath="Name"
+                 HorizontalContentAlignment="Stretch"/>
 
         <TextBlock Grid.Row="3"
                    Text="{Binding ErrorMessage}"
