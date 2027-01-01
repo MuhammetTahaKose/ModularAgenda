@@ -28,12 +28,14 @@
                     Padding="12,4"
                     Margin="0,0,12,0"/>
             <ComboBox Width="130"
-                      ItemsSource="{Binding FilterOptions}"
-                      SelectedItem="{Binding SelectedFilter}"
-                      Margin="0,0,8,0"/>
+          ItemsSource="{Binding FilterOptions}"
+          SelectedItem="{Binding SelectedFilter}"
+          DisplayMemberPath="DisplayName"
+          Margin="0,0,8,0"/>
             <ComboBox Width="150"
-                      ItemsSource="{Binding SortOptions}"
-                      SelectedItem="{Binding SelectedSort}"/>
+          ItemsSource="{Binding SortOptions}"
+          SelectedItem="{Binding SelectedSort}"
+          DisplayMemberPath="DisplayName"/>
         </StackPanel>
 
         <ListBox Grid.Row="2"
