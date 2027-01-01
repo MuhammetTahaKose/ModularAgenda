@@ -118,14 +118,7 @@ public sealed class TodosViewModel : INotifyPropertyChanged
         ErrorMessage = null;
         try
         {
-            var item = new TodoItem
-            {
-                Title = NewTodoTitle.Trim()
-            };
-
-            await _todoService.AddAsync(item);
-            NewTodoTitle = string.Empty;
-            await LoadAsync();
+            var item = new TodoItem(NewTodoTitle.Trim(), Priority.Medium, null);
         }
         catch (DomainException ex)
         {
