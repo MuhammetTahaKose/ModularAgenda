@@ -33,6 +33,13 @@ public sealed class LinkedNotesViewModel : INotifyPropertyChanged
 
     public ObservableCollection<Note> Notes { get; } = [];
 
+    public string TargetTitle => _target switch
+    {
+        TodoItem todo => todo.Title,
+        Habit habit => habit.Name,
+        _ => _target.ToString() ?? "Hedef"
+    };
+
     public string NewNoteText
     {
         get => _newNoteText;
@@ -89,9 +96,9 @@ public sealed class LinkedNotesViewModel : INotifyPropertyChanged
         {
             ErrorMessage = ex.Message;
         }
-        catch (Exception ex)
+        catch
         {
-            ErrorMessage = ex.Message;
+            ErrorMessage = "Beklenmeyen bir hata oluştu";
         }
     }
 
