@@ -20,7 +20,7 @@ public class EventServiceTests
     public async Task DeleteAsync_MarksDeletedAndSavesIt()
     {
         // Arrange
-        var meeting = new TestEvent("14:00 Toplantı", new DateOnly(2026, 11, 24));
+        var meeting = new CalendarEvent("14:00 Toplantı", new DateOnly(2026, 11, 24), new TimeOnly(14, 0), new TimeOnly(15, 0));
         await _service.AddAsync(meeting);
 
         // Act
@@ -36,7 +36,7 @@ public class EventServiceTests
     public async Task DeleteAsync_AlsoDeletesLinkedNotesAndReminders()
     {
         // Arrange
-        var meeting = new TestEvent("14:00 Toplantı", new DateOnly(2026, 11, 24));
+        var meeting = new CalendarEvent("14:00 Toplantı", new DateOnly(2026, 11, 24), new TimeOnly(14, 0), new TimeOnly(15, 0));
         await _service.AddAsync(meeting);
         var note = new Note(new DateOnly(2026, 11, 24), "Sunumu getir");
         await _notes.AddLinkedAsync(note, meeting);

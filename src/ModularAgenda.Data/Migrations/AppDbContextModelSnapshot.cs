@@ -22,16 +22,26 @@ namespace ModularAgenda.Data.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Category")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Color")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateOnly>("EndDate")
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("EndTime")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateOnly>("StartDate")
+                    b.Property<TimeOnly>("StartTime")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
@@ -43,7 +53,7 @@ namespace ModularAgenda.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StartDate");
+                    b.HasIndex("Date");
 
                     b.ToTable("CalendarEvents");
                 });
@@ -152,7 +162,13 @@ namespace ModularAgenda.Data.Migrations
                     b.Property<DateOnly?>("DueDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Priority")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Title")
@@ -187,6 +203,43 @@ namespace ModularAgenda.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasDiscriminator().HasValue("OneTimeReminder");
+                });
+
+            modelBuilder.Entity("ModularAgenda.Core.Domain.TodoItem", b =>
+                {
+                    b.OwnsMany("ModularAgenda.Core.Domain.SubTask", "SubTasks", b1 =>
+                        {
+                            b1.Property<int>("RowId")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<bool>("IsCompleted")
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<string>("Title")
+                                .IsRequired()
+                                .HasColumnType("TEXT");
+
+                            b1.Property<Guid>("TodoItemId")
+                                .HasColumnType("TEXT");
+
+                            b1.HasKey("RowId");
+
+                            b1.HasIndex("Id")
+                                .IsUnique();
+
+                            b1.HasIndex("TodoItemId");
+
+                            b1.ToTable("SubTasks", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("TodoItemId");
+                        });
+
+                    b.Navigation("SubTasks");
                 });
 #pragma warning restore 612, 618
         }

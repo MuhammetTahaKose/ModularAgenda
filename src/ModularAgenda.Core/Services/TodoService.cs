@@ -38,6 +38,47 @@ public class TodoService : CrudService<TodoItem>
         return sort.Sort(filtered).ToList();
     }
 
-    // TodoItem dolunca eklenecek: CompleteAsync(todo). "Tamamlanmış görev tekrar
-    // tamamlanamaz" kuralı TodoItem'ın içinde olacak; servis sadece çağırıp kaydedecek.
+    /// <summary>Görevi tamamlar. "İki kez tamamlanamaz" kuralı TodoItem'ın içindedir; servis çağırıp kaydeder.</summary>
+    public async Task CompleteAsync(TodoItem todo)
+    {
+        ArgumentNullException.ThrowIfNull(todo);
+        todo.Complete();
+        await UpdateAsync(todo);
+    }
+
+    /// <summary>Tamamlanmış görevi yeniden bekleyen hâline getirir.</summary>
+    public async Task ReopenAsync(TodoItem todo)
+    {
+        ArgumentNullException.ThrowIfNull(todo);
+        todo.Reopen();
+        await UpdateAsync(todo);
+    }
+
+    /// <summary>Göreve alt görev ekler ve ekleneni döndürür; ekran yeni satırı bununla gösterir.</summary>
+    public async Task<SubTask> AddSubTaskAsync(TodoItem todo, string title)
+    {
+        ArgumentNullException.ThrowIfNull(todo);
+        SubTask subTask = todo.AddSubTask(title);
+        await UpdateAsync(todo);
+        return subTask;
+    }
+
+    /// <summary>Alt görevi görevden çıkarır.</summary>
+    public async Task RemoveSubTaskAsync(TodoItem todo, Guid subTaskId)
+    {
+        ArgumentNullException.ThrowIfNull(todo);
+        todo.RemoveSubTask(subTaskId);
+        await UpdateAsync(todo);
+    }
+
+    /// <summary>Alt görevin kutusu işaretlenince (true) tamamlar, işaret kaldırılınca (false) yeniden açar.</summary>
+    public async Task SetSubTaskCompletedAsync(TodoItem todo, Guid subTaskId, bool completed)
+    {
+        ArgumentNullException.ThrowIfNull(todo);
+        if (completed)
+            todo.CompleteSubTask(subTaskId);
+        else
+            todo.ReopenSubTask(subTaskId);
+        await UpdateAsync(todo);
+    }
 }

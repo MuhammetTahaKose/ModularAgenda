@@ -4,8 +4,8 @@ namespace ModularAgenda.Core.Services.Strategies;
 
 /// <summary>
 /// Strategy deseni: görev listesini süzmenin bir yolu (tümü, bekleyenler, tamamlananlar,
-/// öncelik, gecikmiş). Ekran hangisini kullanacağını seçer ve TodoService.GetTodosAsync'e
-/// verir. Somut filtreler TodoItem dolunca eklenecek.
+/// gecikmiş). Ekran hangisini kullanacağını seçer ve TodoService.GetTodosAsync'e verir.
+/// Seçenekler TodoStrategies.FilterOptions listesindedir.
 /// </summary>
 public interface ITodoFilterStrategy
 {

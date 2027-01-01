@@ -6,6 +6,7 @@ using ModularAgenda.Core.Domain;
 using ModularAgenda.Core.Repositories;
 using ModularAgenda.Core.Services;
 using ModularAgenda.Core.Services.Calendar;
+using ModularAgenda.Core.Services.Reminders;
 using ModularAgenda.Data;
 using ModularAgenda.Data.Repositories;
 
@@ -49,6 +50,7 @@ public partial class App : Application
         services.AddSingleton<TodoService>();
         services.AddSingleton<EventService>();
         services.AddSingleton<HabitService>();
+        services.AddSingleton<ReminderService>(); // observer listesi bu nesnede tutulur; tek örnek olmalı
 
         // UI ekibi: ViewModel'leri buraya kaydedin
         services.AddSingleton<MonthViewModel>();

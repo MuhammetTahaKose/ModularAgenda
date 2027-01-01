@@ -12,7 +12,7 @@ public class ReminderTests
     [Fact]
     public void OneTime_Constructor_SetsTargetTimeAndSummary()
     {
-        var todo = new TodoItem { Title = "Rapor yaz" };
+        var todo = new TodoItem("Rapor yaz");
 
         var reminder = new OneTimeReminder(todo, LocalToUtc(3, 14));
 
@@ -32,14 +32,15 @@ public class ReminderTests
     public void OneTime_WithNonUtcTime_ThrowsArgumentException()
     {
         Assert.Throws<ArgumentException>(
-            () => new OneTimeReminder(new TodoItem(), new DateTime(2026, 12, 3, 14, 0, 0, DateTimeKind.Local)));
+            () => new OneTimeReminder(new TodoItem("Rapor yaz"), new DateTime(2026, 12, 3, 14, 0, 0, DateTimeKind.Local)));
     }
 
     [Fact]
     public void OneTime_GetNextTriggerTime_ReturnsTimeOnlyBeforeItTriggers()
     {
         DateTime time = LocalToUtc(3, 14);
-        var reminder = new OneTimeReminder(new CalendarEvent(), time);
+        var meeting = new CalendarEvent("Toplantı", new DateOnly(2026, 12, 3), new TimeOnly(9, 0), new TimeOnly(10, 0));
+        var reminder = new OneTimeReminder(meeting, time);
 
         Assert.Equal(time, reminder.GetNextTriggerTime(time.AddMinutes(-1)));
         Assert.Null(reminder.GetNextTriggerTime(time));

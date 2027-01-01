@@ -11,7 +11,7 @@ public class EfCalendarEventRepository : EfRepository<CalendarEvent>, ICalendarE
     public async Task<IReadOnlyList<CalendarEvent>> GetByDateRangeAsync(DateOnly start, DateOnly end)
     {
         return await _context.CalendarEvents
-            .Where(e => e.StartDate >= start && e.StartDate <= end)
+            .Where(e => e.Date >= start && e.Date <= end)
             .ToListAsync();
     }
 }

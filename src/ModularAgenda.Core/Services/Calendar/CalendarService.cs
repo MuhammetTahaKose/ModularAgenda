@@ -59,12 +59,13 @@ public class CalendarService
         return cells;
     }
 
-    /// <summary>Gün kutusuna tıklanınca açılan liste: o güne düşen her şey.</summary>
+    /// <summary>Gün kutusuna tıklanınca açılan liste: önce saat sırasıyla etkinlikler, sonra görevler ve notlar.</summary>
     public async Task<IReadOnlyList<ICalendarItem>> GetDayAsync(DateOnly date) =>
         await GetItemsBetweenAsync(date, date);
 
     /// <summary>
-    /// Üç sorgunun sonuçlarını tek listede birleştirir: etkinlikler, görevler, notlar.
+    /// Üç sorgunun sonuçlarını tek listede birleştirir: başlangıç saatine göre etkinlikler,
+    /// sonra görevler ve notlar.
     /// Liste ICalendarItem türünde olduğu için üç farklı sınıf yan yana durabilir.
     /// first ve last günleri de dahildir. Depo sözleşmeleri aralığın uçlarının dahil olup
     /// olmadığını söylemediği için depolardan iki yana birer gün fazlası istenir, fazlası
@@ -75,8 +76,10 @@ public class CalendarService
         DateOnly from = first.AddDays(-1);
         DateOnly to = last.AddDays(1);
 
+        IReadOnlyList<CalendarEvent> events = await _events.GetByDateRangeAsync(from, to);
+
         var items = new List<ICalendarItem>();
-        items.AddRange(await _events.GetByDateRangeAsync(from, to));
+        items.AddRange(events.OrderBy(calendarEvent => calendarEvent.StartTime));
         items.AddRange(await _todos.GetByDueDateRangeAsync(from, to));
         items.AddRange(await _notes.GetByDateRangeAsync(from, to));
 
