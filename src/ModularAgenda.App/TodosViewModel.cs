@@ -13,12 +13,10 @@ namespace ModularAgenda.App;
 public sealed class TodosViewModel : INotifyPropertyChanged
 {
     private readonly TodoService _todoService;
-    private readonly ITodoFilterStrategy? _filterStrategy;
-    private readonly ITodoSortStrategy? _sortStrategy;
     private string? _errorMessage;
     private string _newTodoTitle = string.Empty;
-    private string _selectedSort = "Son tarihe göre";
-    private string _selectedFilter = "Tümü";
+    private ITodoSortStrategy _selectedSort = TodoStrategies.SortOptions[0];
+    private ITodoFilterStrategy _selectedFilter = TodoStrategies.FilterOptions[0];
     private TodoItem? _selectedTodo;
 
     public TodosViewModel(
@@ -27,8 +25,10 @@ public sealed class TodosViewModel : INotifyPropertyChanged
         ITodoSortStrategy? defaultSort = null)
     {
         _todoService = todoService;
-        _filterStrategy = defaultFilter;
-        _sortStrategy = defaultSort;
+        if (defaultFilter is not null)
+            _selectedFilter = defaultFilter;
+        if (defaultSort is not null)
+            _selectedSort = defaultSort;
 
         LoadCommand = new AsyncRelayCommand(LoadAsync);
         AddCommand = new AsyncRelayCommand(AddAsync);
@@ -39,11 +39,9 @@ public sealed class TodosViewModel : INotifyPropertyChanged
 
     public ObservableCollection<TodoItem> Todos { get; } = [];
 
-    public IReadOnlyList<string> SortOptions { get; } =
-        ["Son tarihe göre", "Önceliğe göre", "Duruma göre"];
+    public IReadOnlyList<ITodoSortStrategy> SortOptions => TodoStrategies.SortOptions;
 
-    public IReadOnlyList<string> FilterOptions { get; } =
-        ["Tümü", "Bekleyenler", "Tamamlananlar", "Gecikmiş"];
+    public IReadOnlyList<ITodoFilterStrategy> FilterOptions => TodoStrategies.FilterOptions;
 
     public TodoItem? SelectedTodo
     {
@@ -51,7 +49,7 @@ public sealed class TodosViewModel : INotifyPropertyChanged
         set => SetProperty(ref _selectedTodo, value);
     }
 
-    public string SelectedSort
+    public ITodoSortStrategy SelectedSort
     {
         get => _selectedSort;
         set
@@ -61,7 +59,7 @@ public sealed class TodosViewModel : INotifyPropertyChanged
         }
     }
 
-    public string SelectedFilter
+    public ITodoFilterStrategy SelectedFilter
     {
         get => _selectedFilter;
         set
@@ -92,9 +90,7 @@ public sealed class TodosViewModel : INotifyPropertyChanged
         ErrorMessage = null;
         try
         {
-            IReadOnlyList<TodoItem> items = (_filterStrategy is not null && _sortStrategy is not null)
-                ? await _todoService.GetTodosAsync(_filterStrategy, _sortStrategy)
-                : await _todoService.GetAllAsync();
+            var items = await _todoService.GetTodosAsync(SelectedFilter, SelectedSort);
 
             Todos.Clear();
             foreach (var item in items)
@@ -119,6 +115,9 @@ public sealed class TodosViewModel : INotifyPropertyChanged
         try
         {
             var item = new TodoItem(NewTodoTitle.Trim(), Priority.Medium, null);
+            await _todoService.AddAsync(item);
+            NewTodoTitle = string.Empty;
+            await LoadAsync();
         }
         catch (DomainException ex)
         {

@@ -1,6 +1,5 @@
 ﻿using System.Windows;
 using ModularAgenda.Core.Abstractions;
-using ModularAgenda.Core.Domain;
 using ModularAgenda.Core.Services;
 
 namespace ModularAgenda.App;
@@ -35,10 +34,10 @@ public partial class MainWindow : Window
                 _ = UpdateLinkedNotesTargetAsync(todosVm.SelectedTodo);
         };
 
-        habitsVm.PropertyChanged += (_, e) =>
+        Loaded += async (_, _) =>
         {
-            if (e.PropertyName == nameof(HabitsViewModel.SelectedHabit))
-                _ = UpdateLinkedNotesTargetAsync(habitsVm.SelectedHabit);
+            await todosVm.LoadAsync();
+            await habitsVm.LoadAsync();
         };
     }
 
